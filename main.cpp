@@ -1,14 +1,11 @@
 #include <iostream>
 #include "structures/Queue.h"
+#include "structures/Stack.h"
+
 int main() {
-    Queue<int> q;
-    q.enqueue(10); q.enqueue(20); q.enqueue(30);
-
-    for (Queue<int>::Iterator it = q.begin(); it.hasNext();)
-        std::cout << it.next() << " ";          // 10 20 30
-    std::cout << "\nsize = " << q.size() << "\n"; // هنوز 3
-
-    std::cout << q.dequeue() << "\n";            // 10
-    q.removeLast();
-    std::cout << q.size() << "\n";               // 1
+ Stack<int> s;
+ s.push(1); s.push(2); s.push(3);
+ for (Stack<int>::Iterator it = s.iterator(); it.hasNext();)
+  std::cout << it.next() << " ";
+    std::cout << "\n" << s.pop() << "\n";
 }
