@@ -24,7 +24,7 @@ class Queue {
       return *this;
     }
 
-    ~Queue() { Clear(); }
+    ~Queue() { clear(); }
 
     void enqueue(const T& value) {
       Node* p = new Node(value);
