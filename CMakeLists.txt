@@ -3,4 +3,11 @@ project(mini_git)
 
 set(CMAKE_CXX_STANDARD 20)
 
-add_executable(mini_git main.cpp)
+include_directories(include)
+file(GLOB_RECURSE SRC_FILES src/*.cpp)
+
+add_executable(mini_git main.cpp
+        include/structures/Queue.h
+        include/structures/QueueNode.h
+        include/structures/QueueIterator.h
+)
