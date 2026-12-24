@@ -68,7 +68,7 @@ void CommitList::setNextId(int v) {
 
 int CommitList::collectGarbage(const DynArray<Commit *> &roots) {
     DynArray<bool> keep;
-    for (int i = 0; i < roots.size(); i++) {
+    for (int i = 0; i < commits.size(); i++) {
         keep.push_back(false);
     }
     for (int i = 0; i < roots.size(); i++) {
@@ -81,7 +81,7 @@ int CommitList::collectGarbage(const DynArray<Commit *> &roots) {
     DynArray<Commit*> survivors;
     int removed = 0;
     for (int i = 0; i < commits.size(); i++) {
-        if (!keep[i]) survivors.push_back(commits[i]);
+        if (keep[i]) survivors.push_back(commits[i]);
         else { delete commits[i]; removed++; }
     }
     commits = survivors;
