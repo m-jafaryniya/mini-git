@@ -6,12 +6,13 @@
 #include "DynArray.h"
 #include "StagedFile.h"
 
-enum class CommandType { ADD, COMMIT, CHECKOUT};
+enum class CommandType { ADD, COMMIT, CHECKOUT, BRANCH};
 
 // One record of the history stack (stack<Commands>) used by 'undo'.
 //  ADD : arg = file name -> undo : queue.removeLast()
 //  COMMIT : prevId = old branch tip id, files = files that were in queue -> undo: tip = prev, refill queue
 //  CHECKOUT : prevId = old HEAD id -> undo : HEAD = prevId
+//  BRANCH : arg = new branch name -> undo : remove it
 
 struct Command {
     CommandType type;
