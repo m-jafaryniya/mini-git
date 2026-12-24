@@ -13,13 +13,13 @@ class Queue {
     Queue() : head_(nullptr), tail_(nullptr), count_(0) {}
 
     Queue(const Queue& o) : head_(nullptr), tail_(nullptr), count_(0) {
-      for (Node* p = o.head_; p != nullptr; p = p->next_) enqueue(p->data);
+      for (Node* p = o.head_; p != nullptr; p = p->next) enqueue(p->data);
     }
 
     Queue& operator=(const Queue& o) {
       if (this != &o) {
         clear();
-        for (Node* p = o.head_; p != nullptr; p = p->next_) enqueue(p->data);
+        for (Node* p = o.head_; p != nullptr; p = p->next) enqueue(p->data);
       }
       return *this;
     }
