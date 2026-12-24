@@ -50,6 +50,22 @@ Commit *CommitList::findInHistory(Commit *tip, int id) const {
     return nullptr;
 }
 
+int CommitList::size() const {
+    return commits.size();
+}
+
+Commit *CommitList::at(int i) const {
+    return commits[i];
+}
+
+int CommitList::nextId() const {
+    return nextId_;
+}
+
+void CommitList::setNextId(int v) {
+    nextId_ = v;
+}
+
 int CommitList::collectGarbage(const DynArray<Commit *> &roots) {
     DynArray<bool> keep;
     for (int i = 0; i < roots.size(); i++) {
