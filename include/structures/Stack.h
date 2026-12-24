@@ -15,16 +15,16 @@ class Stack {
 
     void copyFrom(const Stack& s) {
         Node* tail = nullptr;
-        for (Node* p = s.top_; p != nullptr; p = p->next_) {
+        for (Node* p = s.top_; p != nullptr; p = p->next) {
             Node* n = new Node(p->data, nullptr);
             if (tail == nullptr) {
                 top_ = n;
             } else {
                 tail->next = n;
-                tail = n;
             }
-            count_ = s.count_;
+            tail = n;
         }
+        count_ = s.count_;
     }
 
   public:
