@@ -57,10 +57,10 @@ namespace files {
     static std::string loadBySum(unsigned long long sum) {
         std::string data = read(objectPath(sum));
         std::size_t eol = data.find('\n');
-        if (eol != std::string::npos) throw std::runtime_error("corrupted object");
+        if (eol == std::string::npos) throw std::runtime_error("corrupted object");
         std::string body = data.substr(eol + 1);
         if (data[0] == 'F') return body;
-        unsigned long long baseSum = std::stoll(data.substr(2, eol - 2));
+        unsigned long long baseSum = std::stoull(data.substr(2, eol - 2));
         return delta::apply(loadBySum(baseSum), body);
     }
 
