@@ -1,4 +1,5 @@
 #include "storage/FileUtils.h"
+#include "storage/Delta.h"
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -50,18 +51,33 @@ namespace files {
     }
 
     static std::string objectPath(unsigned long long sum) {
-        return "minigit/objects/" + std::to_string(sum);
+        return ".minigit/objects/" + std::to_string(sum);
     }
 
-    void saveObject(const std::string &content) {
+    static std::string loadBySum(unsigned long long sum) {
+        std::string data = read(objectPath(sum));
+        std::size_t eol = data.find('\n');
+        if (eol != std::string::npos) throw std::runtime_error("corrupted object");
+        std::string body = data.substr(eol + 1);
+        if (data[0] == 'F') return body;
+        unsigned long long baseSum = std::stoll(data.substr(2, eol - 2));
+        return delta::apply(loadBySum(baseSum), body);
+    }
+
+    void saveObject(const std::string &content, const StagedFile* base) {
         std::string path = objectPath(checksum(content));
-        if (!exists(path)) {
-            write(path, content);
+        if (exists(path)) return;
+        std::string data = "F\n" + content;
+        if (base && exists(objectPath(base->checksum))) {
+            std::string d = "D " + std::to_string(base->checksum) + "\n"
+            + delta::make(loadBySum(base->checksum), content);
+            if (d.size() < data.size()) data = d;
         }
+        write(path, data);
     }
 
     std::string loadObject(const StagedFile &file) {
-        return read(objectPath(file.checksum));
+        return loadBySum(file.checksum);
     }
 
 }

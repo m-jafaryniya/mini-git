@@ -12,7 +12,7 @@ namespace files {
     void remove(const std::string& path);
     unsigned long long checksum(const std::string& content);
     StagedFile describe(const std::string& name, const std::string& content);
-    void saveObject(const std::string& content);
+    void saveObject(const std::string& content, const StagedFile* base = nullptr);
     std::string loadObject(const StagedFile& file);
 }
 
