@@ -42,3 +42,7 @@ add_executable(mini_git main.cpp
         src/storage/Ignore.cpp
         src/commands/MergeCommand.cpp
 )
+
+target_link_options(mini_git PRIVATE -static)
+set_target_properties(mini_git PROPERTIES OUTPUT_NAME minigit)
+
