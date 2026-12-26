@@ -15,7 +15,7 @@ namespace commands {
         std::filesystem::path p = std::filesystem::path(path).lexically_normal();
         std::string name = p.generic_string();
 
-        if (p.is_absolute() || name.rfind("..", 0) == 0 || name.rfind(".minigit", 0) == 0) {
+        if (p.is_absolute() || name.rfind("..", 0) == 0 || name == ".minigit" || name.rfind(".minigit/", 0) == 0) {
             throw std::runtime_error("file must be inside the working directory");
         }
         if (!files::exists(name)) {
