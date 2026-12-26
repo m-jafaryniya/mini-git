@@ -73,9 +73,16 @@ namespace commands {
 
     void log(const Repository& repo) {
 
+        DynArray<Commit*> roots = repo.branches.tips();
+        roots.push_back(repo.head());
+
         DynArray<Commit*> list;
         for (int i = 0; i < repo.commits.size(); i++) {
-            list.push_back(repo.commits.at(i));
+            bool keep = false;
+            for (int r = 0; r < roots.size() && !keep; r++) {
+                keep = repo.commits.reachable(roots[r])[i];
+            }
+            if (keep) list.push_back(repo.commits.at(i));
         }
         mergeSortCommits(list);
         for (int i = 0; i < list.size(); i++) {
