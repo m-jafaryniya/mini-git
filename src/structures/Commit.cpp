@@ -9,5 +9,5 @@ void Commit::print() const {
     std::time_t t = static_cast<std::time_t>(timestamp);
     char buffer[64];
     std::strftime(buffer, sizeof(buffer), "%Y-%m-%d %H:%M:%S", std::localtime(&t));
-    std::cout << "Commit" << id << std::endl << "Date : " << buffer << std::endl << "    " << message << std::endl;
+    std::cout << "Commit " << id << std::endl << "Date : " << buffer << std::endl << "    " << message << std::endl;
 }
