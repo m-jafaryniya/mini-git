@@ -62,8 +62,11 @@ namespace commands {
         }
 
         StashEntry entry = repo.stash.pop();
-        for (int i = 0; i < entry.stagedFiles.size(); i++) {
+        for (int i = 0; i < entry.modifiedFiles.size(); i++) {
             files::write(entry.modifiedFiles[i].name, entry.modifiedFiles[i].content);
+        }
+        for (int i = 0; i < entry.stagedFiles.size(); i++) {
+            repo.staging.enqueue(entry.stagedFiles[i]);
         }
         repo.history.clear();
         std::cout << "stash restored" << std::endl;
