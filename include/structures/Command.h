@@ -6,7 +6,7 @@
 #include "DynArray.h"
 #include "StagedFile.h"
 
-enum class CommandType { ADD, COMMIT, CHECKOUT, BRANCH};
+enum class CommandType { ADD, COMMIT, CHECKOUT, BRANCH, MERGE};
 
 // One record of the history stack (stack<Commands>) used by 'undo'.
 //  ADD : arg = file name -> undo : queue.removeLast()
@@ -23,6 +23,7 @@ struct Command {
     Command() : type(CommandType::ADD), arg(""), prevId(-1) {}
 
     Command(CommandType t, const std::string& a, int p) : type(t), arg(a), prevId(p) {}
+
 };
 
 #endif //MINI_GIT_COMMAND_H
