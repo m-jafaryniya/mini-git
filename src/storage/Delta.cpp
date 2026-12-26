@@ -40,7 +40,7 @@ namespace delta {
         }
         for (int i = static_cast<int>(n) -1; i >= 0; i--) {
             for (int j = static_cast<int>(m) -1; j >= 0; j--) {
-                if (a[i] == b[j]) lcs[(i+1)*w+j+1] + 1;
+                if (a[i] == b[j]) lcs[i*w+j] = lcs[(i+1)*w+j+1] + 1;
                 else {
                     int down = lcs[(i+1)*w+j], right = lcs[i*w+j+1];
                     lcs[i*w+j] = down > right ? down : right;
@@ -58,6 +58,8 @@ namespace delta {
                 int start = i;
                 while (i < n && j < m && a[i]==b[j]) { i++; j++; }
                 out += "C " + std::to_string(start) + " " + std::to_string(i-start) + "\n";
+            } else if (i < n && lcs[(i+1)*w+j] >= lcs[i*w+j+1]) {
+                i++;
             } else {
                 added += b[j++];
             }
