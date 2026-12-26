@@ -53,13 +53,13 @@ namespace commands {
         insertionSort(names);
 
         for (int i = 0; i<names.size(); i++) {
-            std::cout << (names[i] == repo.currentBranch ? "* " : " ") << names[i] << std::endl;
+            std::cout << (names[i] == repo.currentBranch ? "* " : "  ") << names[i] << std::endl;
         }
     }
 
-    void createBranches(Repository& repo, const std::string& name) {
+    void createBranch(Repository& repo, const std::string& name) {
 
-        if (name.empty() || name[0] == "-" || parseId(name) >= 0) {
+        if (name.empty() || name[0] == '-' || parseId(name) >= 0) {
             throw std::runtime_error("invalid branch name");
         }
 

@@ -20,7 +20,7 @@ namespace commands {
 
     void log(const Repository& repo);
 
-    void IsFilesBySize(const Repository& repo);
+    void isFilesBySize(const Repository& repo);
 
     void stashPush(Repository& repo);
 
@@ -29,6 +29,8 @@ namespace commands {
     void undo(Repository& repo);
 
     void gc(Repository& repo);
+
+    void merge(Repository& repo, const std::string& branch);
 
 }
 

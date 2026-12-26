@@ -3,6 +3,7 @@
 #include "commands/Commands.h"
 #include "commands/WorkTree.h"
 #include "storage/FileUtils.h"
+#include "storage/Ignore.h"
 #include <ctime>
 #include <filesystem>
 #include <iostream>
@@ -19,6 +20,11 @@ namespace commands {
         }
         if (!files::exists(name)) {
             throw std::runtime_error("file not found: " + name);
+        }
+
+        if (ignore::isIgnored(name)) {
+            std::cout << "ignored by .minigitignore: " << name << std::endl;
+            return;
         }
 
         std::string content = files::read(name);
@@ -50,7 +56,9 @@ namespace commands {
             }
             repo.staging.enqueue(file);
         }
-        files::saveObject(content);
+        DynArray<StagedFile> committed = worktree::filesOf(repo.head());
+        int old = worktree::indexOf(committed, name);
+        files::saveObject(content, old >= 0 ? &committed[old] : nullptr);
         repo.history.push(cmd);
         std::cout << "added: " << name << std::endl;
     }
@@ -59,7 +67,7 @@ namespace commands {
         if (repo.currentBranch.empty()) {
             std::cout << "HEAD detached at commit: " << repo.headId << std::endl;
         } else {
-            std::cout << "On branch" << repo.currentBranch << std::endl;
+            std::cout << "On branch " << repo.currentBranch << std::endl;
         }
 
         if (repo.staging.isEmpty()) {
@@ -70,7 +78,7 @@ namespace commands {
         auto it = repo.staging.begin();
         while (it.hasNext()) {
             const StagedFile& f = it.next();
-            std::cout << " " << f.name << "(" << f.size << "bytes, checksum" << f.checksum << ")" << std::endl;
+            std::cout << " " << f.name << "(" << f.size << " bytes, checksum " << f.checksum << ")" << std::endl;
         }
     }
 
@@ -98,7 +106,7 @@ namespace commands {
             repo.branches.setTip(repo.currentBranch, c);
         }
         repo.history.push(cmd);
-        std::cout << "commited with id" << c->id << std::endl;
+        std::cout << "committed with id " << c->id << std::endl;
     }
 
 }

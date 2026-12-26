@@ -57,13 +57,13 @@ namespace commands {
         for (int i = 0; i < top.modifiedFiles.size(); i++) {
             const FileSnapshot& s = top.modifiedFiles[i];
             if (worktree::indexOf(tracked, s.name) < 0 && files::exists(s.name) && files::read(s.name) != s.content) {
-                throw std::runtime_error("untracked file would be over written: " + s.name);
+                throw std::runtime_error("untracked file would be overwritten: " + s.name);
             }
         }
 
         StashEntry entry = repo.stash.pop();
         for (int i = 0; i < entry.stagedFiles.size(); i++) {
-            repo.staging.enqueue(entry.stagedFiles[i]);
+            files::write(entry.modifiedFiles[i].name, entry.modifiedFiles[i].content);
         }
         repo.history.clear();
         std::cout << "stash restored" << std::endl;
@@ -88,7 +88,7 @@ namespace commands {
                 break;
 
             case CommandType::COMMIT:
-                if (!repo.staging.isEmpty()) throw std::runtime_error("stashing area must be empty");
+                if (!repo.staging.isEmpty()) throw std::runtime_error("staging area must be empty");
                 repo.headId = cmd.prevId;
                 if (!cmd.arg.empty()) repo.branches.setTip(cmd.arg, repo.head());
                 for (int i = 0; i <cmd.files.size(); i++) {
@@ -98,10 +98,20 @@ namespace commands {
 
             case CommandType::CHECKOUT:
                 if (!worktree::isClean(repo)) throw std::runtime_error("commit or stash your changes first");
-                worktree::sync(repo.head());
-                repo.commits.findById(cmd.prevId);
+                worktree::sync(repo.head(), repo.commits.findById(cmd.prevId));
                 repo.headId = cmd.prevId;
                 repo.currentBranch = cmd.arg;
+                break;
+
+            case CommandType::BRANCH:
+                repo.branches.remove(cmd.arg);
+                break;
+
+            case CommandType::MERGE:
+                if (!worktree::isClean(repo)) throw std::runtime_error("commit or stash your changes first");
+                worktree::sync(repo.head(), repo.commits.findById(cmd.prevId));
+                repo.headId = cmd.prevId;
+                repo.branches.setTip(cmd.arg, repo.head());
                 break;
         }
         repo.history.pop();
@@ -115,7 +125,7 @@ namespace commands {
         roots.push_back(repo.head());
         int removed = repo.commits.collectGarbage(roots);
         repo.history.clear();
-        std::cout << removed << "orphan commit(s) removed" << std::endl;
+        std::cout << removed << " orphan commit(s) removed" << std::endl;
 
     }
 
