@@ -8,7 +8,7 @@ namespace fs = std::filesystem;
 
 namespace {
     void putStr(std::ostream& out, const std::string& s) {
-        out << s.size() << '' << s << std::endl;
+        out << s.size() << ' ' << s << std::endl;
     }
 
     std::string getStr(std::istream& in) {
@@ -30,7 +30,7 @@ namespace {
         out << list.size() << '\n';
         for (int i = 0; i < list.size(); ++i) {
             putStr(out, list[i].name);
-            out << list[i].size << '' << list[i].checksum << std::endl;
+            out << list[i].size << ' ' << list[i].checksum << std::endl;
         }
     }
 
@@ -53,10 +53,11 @@ namespace {
 
     void saveCommits(const Repository& r) {
         std::ostringstream out;
-        out << r.commits.nextId() << '' << r.commits.size() << '\n';
+        out << r.commits.nextId() << ' ' << r.commits.size() << '\n';
         for (int i = 0; i < r.commits.size(); ++i) {
             const Commit* c = r.commits.at(i);
-            out << c->id << '' << (c->parent ? c->parent->id : -1) << '' << c->timestamp << '\n';
+            out << c->id << ' ' << (c->parent ? c->parent->id : -1) << ' '
+            << (c->parent2 ? c->parent2->id : -1) << ' ' << c->timestamp << '\n';
             putStr(out, c->message);
             putFiles(out, c->files);
         }
@@ -70,10 +71,11 @@ namespace {
         for (long long i = 0; i < n; ++i) {
             int id = static_cast<int>(getNum(in));
             int parentId = static_cast<int>(getNum(in));
+            int parent2Id = static_cast<int>(getNum(in));
             long long time = getNum(in);
             std::string message = getStr(in);
             DynArray<StagedFile> list = getFiles(in);
-            r.commits.addLoaded(id, message, time, list, parentId);
+            r.commits.addLoaded(id, message, time, list, parentId, parent2Id);
         }
         r.commits.resolveParents();
         r.commits.setNextId(next);
@@ -86,7 +88,7 @@ namespace {
         std::ostringstream out;
         out << items.size() << '\n';
         for (int i = items.size() - 1; i >= 0; i--) {
-            out << static_cast<int>(items[i].type) << '' << items[i].prevId << '\n';
+            out << static_cast<int>(items[i].type) << ' ' << items[i].prevId << '\n';
             putStr(out, items[i].arg);
             putFiles(out, items[i].files);
         }
@@ -148,7 +150,7 @@ namespace storage {
     }
 
     void init() {
-        fs::create_directory(".minigit/objects");
+        fs::create_directories(".minigit/objects");
         Repository repo;
         repo.branches.add("master", nullptr);
         save(repo);
